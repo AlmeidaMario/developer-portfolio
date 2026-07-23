@@ -1,0 +1,10 @@
+---
+// AD-6: cookie-free analytics (Umami Cloud). Renders nothing unless
+// PUBLIC_UMAMI_WEBSITE_ID is set, so local/dev/preview builds stay silent
+// until the env var is configured in Vercel project settings — see
+// DEPLOYMENT.md for setup steps.
+const websiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
+const scriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL ?? 'https://cloud.umami.is/script.js';
+---
+
+{websiteId && <script is:inline defer src={scriptUrl} data-website-id={websiteId}></script>}

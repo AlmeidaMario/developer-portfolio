@@ -1,0 +1,34 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import type { ProjectEntry } from '../lib/projects';
+
+interface Props {
+  projects: ProjectEntry[];
+  repoLabel: string;
+  demoLabel: string;
+  emptyLabel: string;
+}
+
+const { projects, repoLabel, demoLabel, emptyLabel } = Astro.props;
+---
+
+{
+  projects.length > 0 ? (
+    <div class="project-list">
+      {projects.map((project) => (
+        <ProjectCard project={project} repoLabel={repoLabel} demoLabel={demoLabel} />
+      ))}
+    </div>
+  ) : (
+    <p>{emptyLabel}</p>
+  )
+}
+
+<style>
+  .project-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+</style>

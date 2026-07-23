@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SkillsGrid from '../../components/SkillsGrid.astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<BaseLayout title={t('nav.skills')}>
+  <div class="page-header">
+    <h1>{t('nav.skills')}</h1>
+  </div>
+  <SkillsGrid lang={lang} />
+
+  <style>
+    .page-header {
+      text-align: center;
+      padding: 2rem 1rem 0;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0 0 2rem;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</BaseLayout>

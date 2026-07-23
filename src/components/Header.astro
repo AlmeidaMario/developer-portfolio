@@ -1,0 +1,49 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import LanguageSelector from './LanguageSelector.astro';
+import { routes } from '../i18n/ui';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<header class="site-header">
+  <nav aria-label="Main navigation">
+    <ul>
+      {
+        routes.map((route) => (
+          <li>
+            <a href={getRelativeLocaleUrl(lang, route.path)}>{t(route.key)}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <LanguageSelector />
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .site-header nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-header nav a {
+    color: inherit;
+    text-decoration: none;
+  }
+</style>

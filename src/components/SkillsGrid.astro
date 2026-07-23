@@ -1,0 +1,120 @@
+---
+import { getCollection } from 'astro:content';
+
+interface Props {
+  lang: 'pt' | 'en';
+}
+
+const { lang } = Astro.props;
+
+// Fetch all skills from the collection
+const allSkills = await getCollection('skills');
+
+// Filter skills by current language
+const skillsForLang = allSkills.filter(skill => skill.data.lang === lang);
+
+// Group skills by category
+const groupedSkills = skillsForLang.reduce((acc, skill) => {
+  const category = skill.data.category;
+  if (!acc[category]) {
+    acc[category] = [];
+  }
+  acc[category].push({
+    ...skill.data,
+    id: skill.id,
+  });
+  return acc;
+}, {} as Record<string, typeof skillsForLang[0]['data'][]>);
+
+// Sort skills within each category by order (if provided) then by name
+Object.keys(groupedSkills).forEach(category => {
+  groupedSkills[category].sort((a, b) => {
+    const orderA = a.order ?? Infinity;
+    const orderB = b.order ?? Infinity;
+    if (orderA !== orderB) return orderA - orderB;
+    return a.name.localeCompare(b.name);
+  });
+});
+
+// Sort categories alphabetically
+const sortedCategories = Object.keys(groupedSkills).sort();
+---
+
+<div class="skills-container">
+  {sortedCategories.map(category => (
+    <div class="category-section" key={category}>
+      <h2 class="category-title">{category}</h2>
+      <div class="skills-grid">
+        {groupedSkills[category].map(skill => (
+          <div class="skill-item" key={skill.id}>
+            <span class="skill-name">{skill.name}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .skills-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .category-section {
+    margin-bottom: 3rem;
+  }
+
+  .category-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    text-transform: capitalize;
+    border-bottom: 2px solid var(--primary-color, #6366f1);
+    padding-bottom: 0.5rem;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 1rem;
+  }
+
+  .skill-item {
+    background-color: var(--bg-secondary, #f3f4f6);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    text-align: center;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .skill-item:hover {
+    background-color: var(--primary-color, #6366f1);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .skill-name {
+    font-weight: 500;
+    display: block;
+    word-break: break-word;
+  }
+
+  @media (max-width: 768px) {
+    .category-title {
+      font-size: 1.25rem;
+    }
+
+    .skills-grid {
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .skill-item {
+      padding: 0.75rem;
+    }
+  }
+</style>

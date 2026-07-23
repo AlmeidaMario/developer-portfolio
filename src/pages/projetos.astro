@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { getLocalizedProjects } from '../lib/projects';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const projects = await getLocalizedProjects(lang);
+---
+
+<BaseLayout title={t('nav.projects')}>
+  <h1>{t('nav.projects')}</h1>
+  <ProjectList
+    projects={projects}
+    repoLabel={t('projects.repo')}
+    demoLabel={t('projects.demo')}
+    emptyLabel={t('projects.empty')}
+  />
+</BaseLayout>

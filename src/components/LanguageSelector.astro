@@ -1,0 +1,40 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { languages } from '../i18n/ui';
+import { getLangFromUrl, stripLocaleFromPath, useTranslations } from '../i18n/utils';
+
+const currentLang = getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const basePath = stripLocaleFromPath(Astro.url.pathname);
+---
+
+<nav aria-label={t('lang.select')} class="lang-selector">
+  {
+    Object.entries(languages).map(([lang, label]) => (
+      <a
+        href={getRelativeLocaleUrl(lang, basePath)}
+        aria-current={lang === currentLang ? 'true' : undefined}
+      >
+        {label}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .lang-selector {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .lang-selector a {
+    text-decoration: none;
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  .lang-selector a[aria-current='true'] {
+    opacity: 1;
+    font-weight: 600;
+  }
+</style>

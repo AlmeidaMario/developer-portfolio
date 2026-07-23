@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { defaultLang, routes } from '../i18n/ui';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+// FR-1: home summarizes the user (name, headline, optional photo) sourced
+// from the `about` collection's `main` entry, falling back to the default
+// locale if this language's mirror is missing (per AD-2).
+const aboutEntries = await getCollection('about');
+const about =
+  aboutEntries.find((entry) => entry.data.groupId === 'main' && entry.data.lang === lang) ??
+  aboutEntries.find((entry) => entry.data.groupId === 'main' && entry.data.lang === defaultLang);
+
+// FR-1/FR-7: link to every other section from the home page itself.
+const sectionLinks = routes.filter((route) => route.path !== '');
+---
+
+<BaseLayout title={t('nav.home')} description={about?.data.headline}>
+  <section class="hero">
+    {
+      about?.data.photo && (
+        <Image src={about.data.photo} alt={about.data.name} class="hero-photo" />
+      )
+    }
+    <div class="hero-text">
+      <h1>{about?.data.name}</h1>
+      {about?.data.headline && <p class="headline">{about.data.headline}</p>}
+    </div>
+  </section>
+
+  <nav aria-label={t('nav.home')} class="section-nav">
+    <ul>
+      {
+        sectionLinks.map((route) => (
+          <li>
+            <a href={getRelativeLocaleUrl(lang, route.path)}>{t(route.key)}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</BaseLayout>
+
+<style>
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding: 2rem 1rem;
+  }
+
+  .hero-photo {
+    width: 8rem;
+    height: 8rem;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .hero-text h1 {
+    margin: 0 0 0.25rem;
+  }
+
+  .hero-text .headline {
+    margin: 0;
+    opacity: 0.75;
+  }
+
+  .section-nav {
+    padding: 0 1rem 2rem;
+  }
+
+  .section-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .section-nav a {
+    display: block;
+    padding: 1rem 1.5rem;
+    border: 1px solid currentColor;
+    border-radius: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .section-nav a:hover,
+  .section-nav a:focus-visible {
+    opacity: 0.75;
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { getEntryWithFallback } from '../lib/content';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const about = await getEntryWithFallback('about', 'main', lang);
+const rendered = about ? await render(about) : undefined;
+const Content = rendered?.Content;
+---
+
+<BaseLayout title={t('nav.about')} description={about?.data.headline}>
+  <article class="about">
+    <h1>{t('nav.about')}</h1>
+    {
+      about && (
+        <>
+          {about.data.photo && (
+            <Image
+              src={about.data.photo}
+              alt={about.data.name}
+              width={240}
+              class="about__photo"
+            />
+          )}
+          <p class="about__headline">{about.data.headline}</p>
+          <div class="about__body">{Content && <Content />}</div>
+        </>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .about {
+    max-width: 65ch;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+
+  .about__photo {
+    border-radius: 50%;
+    height: auto;
+    margin-bottom: 1rem;
+  }
+
+  .about__headline {
+    font-size: 1.125rem;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+
+  .about__body :global(h2) {
+    margin-top: 2rem;
+  }
+
+  .about__body :global(ul) {
+    padding-inline-start: 1.25rem;
+  }
+</style>
